@@ -123,9 +123,16 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
             setInteractive(enabled);
             power_hint(POWER_HINT_INTERACTION, NULL);
             break;
-        case Mode::SUSTAINED_PERFORMANCE:
+        case Mode::SUSTAINED_PERFORMANCE: {
+            int data = 1;
+            power_hint(POWER_HINT_SUSTAINED_PERFORMANCE, enabled ? &data : NULL);
+            break;
+        }
         case Mode::FIXED_PERFORMANCE:
-            power_hint(POWER_HINT_SUSTAINED_PERFORMANCE, NULL);
+            set_fixed_performance(enabled);
+            break;
+        case Mode::GAME:
+            set_game_mode(enabled);
             break;
         default:
             LOG(INFO) << "Mode " << static_cast<int32_t>(type) << "Not Supported";
@@ -154,6 +161,7 @@ ndk::ScopedAStatus Power::isModeSupported(Mode type, bool* _aidl_return) {
         case Mode::INTERACTIVE:
         case Mode::SUSTAINED_PERFORMANCE:
         case Mode::FIXED_PERFORMANCE:
+        case Mode::GAME:
             *_aidl_return = true;
             break;
         default:

@@ -64,6 +64,8 @@ void power_init(void);
 void power_hint(power_hint_t hint, void *data);
 bool is_expensive_rendering_supported();
 void set_expensive_rendering(bool enabled);
+void set_game_mode(bool enabled);
+void set_fixed_performance(bool enabled);
 void set_interactive(int on);
 
 #ifdef __cplusplus

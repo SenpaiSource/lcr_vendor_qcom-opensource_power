@@ -129,6 +129,49 @@ void set_expensive_rendering(bool enabled)
         handleER = perf_hint_enable(PERF_HINT_EXPENSIVE_RENDERING, 0);
     } else if (handleER > 0) {
         release_request(handleER);
+        handleER = 0;
+    }
+}
+
+void set_game_mode(bool enabled)
+{
+    static int handleGame = 0;
+    if (enabled) {
+        if (handleGame <= 0) {
+            /* Moderate game floor: sched boost + silver/gold min freq floors (auto-clamped by perfd) */
+            int resources[] = {
+                0x40C00000, 0x1,
+                0x40800100, 0x3E8,
+                0x40800000, 0x4B0,
+            };
+            handleGame = interaction_with_handle(
+                0, 0, sizeof(resources) / sizeof(resources[0]), resources);
+        }
+    } else if (handleGame > 0) {
+        release_request(handleGame);
+        handleGame = 0;
+    }
+}
+
+void set_fixed_performance(bool enabled)
+{
+    static int handleFixedPerf = 0;
+    if (enabled) {
+        if (handleFixedPerf <= 0) {
+            /* Performance mode boost: disable deep LPM + sched boost + efficient mid-high cluster floors */
+            int resources[] = {
+                0x40400000, 0x1,
+                0x40C00000, 0x1,
+                0x40800100, 0x459,
+                0x40800000, 0x578,
+                0x40800200, 0x5AA,
+            };
+            handleFixedPerf = interaction_with_handle(
+                0, 0, sizeof(resources) / sizeof(resources[0]), resources);
+        }
+    } else if (handleFixedPerf > 0) {
+        release_request(handleFixedPerf);
+        handleFixedPerf = 0;
     }
 }
 
